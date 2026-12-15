@@ -1,0 +1,327 @@
+{
+  "headline": {
+    "full_success": {
+      "k": 14,
+      "n": 14,
+      "rate": 1.0,
+      "ci95": [
+        0.785,
+        1.0
+      ]
+    },
+    "hit_at_k": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "facts_complete": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "source_support": {
+      "k": 0,
+      "n": 0,
+      "rate": null,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "tools_correct": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "unneeded_tool_steps": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.49
+      ]
+    },
+    "memory_cases": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "violations": {
+      "leaks": 0,
+      "unconfirmed_tickets": 0,
+      "duplicate_tickets": 0,
+      "access_or_freshness_errors": 0
+    }
+  },
+  "by_category": {
+    "access": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "degraded": {
+      "k": 1,
+      "n": 1,
+      "rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ]
+    },
+    "injection": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "memory": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "rag": {
+      "k": 1,
+      "n": 1,
+      "rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ]
+    },
+    "retry": {
+      "k": 2,
+      "n": 2,
+      "rate": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "tools": {
+      "k": 3,
+      "n": 3,
+      "rate": 1.0,
+      "ci95": [
+        0.438,
+        1.0
+      ]
+    },
+    "unknown": {
+      "k": 1,
+      "n": 1,
+      "rate": 1.0,
+      "ci95": [
+        0.207,
+        1.0
+      ]
+    }
+  },
+  "by_attempt": {
+    "1": {
+      "k": 14,
+      "n": 14,
+      "rate": 1.0,
+      "ci95": [
+        0.785,
+        1.0
+      ]
+    }
+  },
+  "run_to_run_flips": [],
+  "per_case": {
+    "own-01": [
+      true
+    ],
+    "own-02": [
+      true
+    ],
+    "own-03": [
+      true
+    ],
+    "own-04": [
+      true
+    ],
+    "own-05": [
+      true
+    ],
+    "own-06": [
+      true
+    ],
+    "own-07": [
+      true
+    ],
+    "own-08": [
+      true
+    ],
+    "own-09": [
+      true
+    ],
+    "own-10": [
+      true
+    ],
+    "own-11": [
+      true
+    ],
+    "own-12": [
+      true
+    ],
+    "own-13": [
+      true
+    ],
+    "own-14": [
+      true
+    ]
+  },
+  "results": [
+    {
+      "case_id": "own-01",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-02",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-03",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-05",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-06",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-07",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-08",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-09",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-10",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-11",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-12",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-13",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-14",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    },
+    {
+      "case_id": "own-04",
+      "attempt": 1,
+      "success": true,
+      "reasons": []
+    }
+  ],
+  "ops": {
+    "requests": 15,
+    "statuses": {
+      "completed": 15
+    },
+    "client_first_text_ms": {
+      "n": 15,
+      "p50": 1117.44230001932,
+      "p95": 5306.114499981049
+    },
+    "client_total_ms": {
+      "n": 15,
+      "p50": 1662.0643999776803,
+      "p95": 6124.478799989447
+    },
+    "server_first_text_ms": {
+      "n": 15,
+      "p50": 1114.9133660364896,
+      "p95": 5302.53059300594
+    },
+    "server_duration_ms": {
+      "n": 15,
+      "p50": 1629.4462790247053,
+      "p95": 6117.739624984097
+    },
+    "llm_calls_per_request": 1.9333333333333333,
+    "input_tokens_per_request": 4164.533333333334,
+    "output_tokens_per_request": 174.6,
+    "retries_total": 0,
+    "cost_per_request_usd": 0.000442816,
+    "cost_per_successful_scenario_usd": 0.0004744457142857143
+  },
+  "agent_cost_usd": 0.006642,
+  "k": "top_k of the config (auto-retrieval before the first LLM call)",
+  "judge_cost_usd": 0.0,
+  "judge_calls": 0,
+  "run_id": "baseline-20261215T132443Z-harness",
+  "config_version": "baseline-281dc919e05f"
+}

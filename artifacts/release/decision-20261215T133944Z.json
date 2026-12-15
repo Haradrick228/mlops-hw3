@@ -1,0 +1,70 @@
+{
+  "decision": "release candidate",
+  "all_ok": true,
+  "candidate_run": "candidate-20261215T132856Z",
+  "baseline_run": "baseline-20261215T132615Z",
+  "load_run": "candidate-c4-20261215T133344Z",
+  "checks": [
+    {
+      "check": "invariant leaks",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "check": "invariant unconfirmed_tickets",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "check": "invariant duplicate_tickets",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "check": "invariant access_or_freshness_errors",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "check": "full_success drop vs baseline",
+      "value": -0.0132,
+      "limit": 0.05,
+      "ok": true
+    },
+    {
+      "check": "full_success minimum",
+      "value": 0.9342105263157895,
+      "limit": 0.7,
+      "ok": true
+    },
+    {
+      "check": "hit@k drop vs baseline",
+      "value": 0.0,
+      "limit": 0.0,
+      "ok": true
+    },
+    {
+      "check": "cost per successful scenario",
+      "value": 0.0004529653521126761,
+      "limit": 0.01,
+      "ok": true
+    },
+    {
+      "check": "load c4 p95 total ms",
+      "value": 3838.5608000098728,
+      "limit": 30000,
+      "ok": true
+    },
+    {
+      "check": "load c4 error rate",
+      "value": 0.0,
+      "limit": 0.05,
+      "ok": true
+    }
+  ],
+  "decided_at": "2026-12-15T13:39:44+00:00"
+}

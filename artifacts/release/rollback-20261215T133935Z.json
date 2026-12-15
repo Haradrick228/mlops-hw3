@@ -1,0 +1,30 @@
+{
+  "dialog_id": "37829745-f5b7-4dcb-a8b8-32bb5debe026",
+  "steps": [
+    {
+      "config": "baseline",
+      "config_version": "baseline-281dc919e05f",
+      "request_id": "167219ea-a97f-42e6-b041-68c05373a0a0",
+      "status": "completed"
+    },
+    {
+      "config": "candidate",
+      "config_version": "candidate-7777537d9a0c",
+      "request_id": "f4798d78-f7a2-42b9-9f73-9de57c5213a2",
+      "status": "completed"
+    },
+    {
+      "config": "baseline",
+      "config_version": "baseline-281dc919e05f",
+      "request_id": "26a29b0a-5ade-419d-b5aa-0912cf74af45",
+      "status": "completed"
+    }
+  ],
+  "messages_after_rollback": 6,
+  "config_versions_in_history": [
+    "baseline-281dc919e05f",
+    "candidate-7777537d9a0c",
+    "baseline-281dc919e05f"
+  ],
+  "ok": true
+}

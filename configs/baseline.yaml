@@ -1,0 +1,64 @@
+# Agent configuration: everything that changes behaviour lives here (versioned in git).
+# The config version recorded in every request is sha256 of this file + the prompt file.
+config_name: baseline
+prompt_file: prompts/system_v1.md
+prompt_version: sys-v1
+
+model:
+  provider: deepseek            # deepseek | fake
+  name: deepseek-flash          # DeepSeek-V4.1-Flash-1214 (api-docs.deepseek.com, 2026-12-15)
+  base_url: https://api.deepseek.com
+  temperature: 0.0
+  top_p: 1.0
+  seed: null                    # DeepSeek does not expose a seed; recorded as null
+  thinking: disabled            # V4.1 thinking mode off: plain tool-calling loop, lower latency/cost
+  max_output_tokens: 600        # per LLM call (enforced by provider via max_tokens)
+  connect_timeout_s: 5
+  read_timeout_s: 30            # max silence between stream chunks
+  call_timeout_s: 45            # one LLM call, all chunks
+  max_retries: 2                # per LLM call, on 429/5xx/timeout
+  backoff_base_s: 0.5
+  backoff_max_s: 8
+
+retrieval:
+  mode: dense                   # dense | hybrid  (THE single baseline->candidate change)
+  top_k: 4
+  dense_candidates: 20
+  rrf_k: 60
+  chunk_chars: 420
+  chunk_overlap_sentences: 0
+  embedder: fastembed           # fastembed | hashing (tests)
+  embed_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  embed_dim: 384
+
+memory:
+  top_k: 3
+  min_score: 0.15
+
+context:
+  max_input_tokens: 6000        # estimated locally (chars/3) before every LLM call
+  history_messages: 8
+  chars_per_token: 3.0
+
+budget:
+  max_llm_calls: 5              # per user request
+  max_tool_calls: 6
+  max_identical_tool_calls: 1   # same tool + same args repeated more than this -> blocked
+  deadline_s: 90                # whole request, including retries
+  max_concurrent_requests: 8    # app-wide; extra requests wait queue_timeout_s then 503
+  queue_timeout_s: 20
+  max_concurrent_llm: 8         # simultaneous provider streams
+  max_user_message_chars: 4000
+
+domain_api:
+  timeout_s: 5
+  max_retries: 2
+  backoff_base_s: 0.3
+
+pricing:                        # USD per 1M tokens, peak rates (conservative upper bound)
+  source: https://api-docs.deepseek.com/quick_start/pricing
+  date: "2026-12-15"
+  currency: USD
+  input_cache_hit: 0.006
+  input_cache_miss: 0.30
+  output: 1.20

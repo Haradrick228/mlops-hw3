@@ -1,0 +1,124 @@
+# Compose project `mlopshw3`; every container, volume, network and image carries label aos=1.
+name: mlopshw3
+
+x-labels: &labels
+  aos: "1"
+  edu.project: mlopshw3
+
+x-nimbus-env: &nimbus-env
+  APP_DATABASE_URL: postgresql://nimbus:nimbus@postgres:5432/nimbus_app
+  DOMAIN_DATABASE_URL: postgresql://nimbus:nimbus@postgres:5432/nimbus_domain
+  QDRANT_URL: http://qdrant:6333
+  DOMAIN_URL: http://domain:8081
+  NIMBUS_TOKENS: ${NIMBUS_TOKENS:?run make env (creates .env with test tokens)}
+  ALLOW_NAMESPACES: "true"   # educational stand: isolated eval namespaces
+  ALLOW_FAULTS: "true"       # educational stand: controlled fault injection in non-default namespaces
+  FASTEMBED_CACHE: /opt/fastembed
+  GIT_COMMIT: ${GIT_COMMIT:-unknown}
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    labels: *labels
+    environment:
+      POSTGRES_USER: nimbus
+      POSTGRES_PASSWORD: nimbus   # local stand only, bound to 127.0.0.1
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/pg-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports: ["127.0.0.1:28432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nimbus -d nimbus_domain"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    labels: *labels
+    volumes: [qdrant:/qdrant/storage]
+    ports: ["127.0.0.1:28633:6333"]
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    labels: *labels
+    user: "0"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      SPAN_STORAGE_TYPE: badger
+      BADGER_EPHEMERAL: "false"
+      BADGER_DIRECTORY_VALUE: /badger/data
+      BADGER_DIRECTORY_KEY: /badger/key
+    volumes: [jaeger:/badger]
+    ports: ["127.0.0.1:28686:16686"]
+
+  domain:
+    build: &build
+      context: .
+      labels: *labels
+    image: mlopshw3/nimbus:1.0.0
+    labels: *labels
+    command: ["uvicorn", "nimbus.domain.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8081"]
+    environment: *nimbus-env
+    ports: ["127.0.0.1:28081:8081"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  app:
+    build: *build
+    image: mlopshw3/nimbus:1.0.0
+    labels: *labels
+    command: ["uvicorn", "nimbus.agent.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080",
+              "--timeout-graceful-shutdown", "5"]
+    environment:
+      <<: *nimbus-env
+      APP_CONFIG: ${APP_CONFIG:-baseline}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+      JAEGER_QUERY_URL: http://jaeger:16686
+    ports: ["127.0.0.1:28080:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+      domain: {condition: service_healthy}
+      jaeger: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  # `make test`: offline checks (fake LLM, hashing embedder) against separate test databases/collections
+  tests:
+    profiles: ["test"]
+    image: mlopshw3/nimbus:1.0.0
+    labels: *labels
+    command: ["pytest", "-q", "-p", "no:cacheprovider", "tests"]
+    environment:
+      PG_ADMIN_URL: postgresql://nimbus:nimbus@postgres:5432/postgres
+      APP_DATABASE_URL: postgresql://nimbus:nimbus@postgres:5432/nimbus_test_app
+      DOMAIN_DATABASE_URL: postgresql://nimbus:nimbus@postgres:5432/nimbus_test_domain
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_PREFIX: test_
+      DEEPSEEK_API_KEY: ""
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+
+volumes:
+  pgdata: {labels: *labels}
+  qdrant: {labels: *labels}
+  jaeger: {labels: *labels}
+
+networks:
+  default:
+    labels: *labels
+    ipam:   # explicit subnet: works even when Docker's default address pools are exhausted
+      config:
+        - subnet: ${MLOPSHW3_SUBNET:-10.231.77.0/24}

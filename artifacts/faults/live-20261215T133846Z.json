@@ -1,0 +1,62 @@
+{
+  "namespace": "fd-0990a058",
+  "disconnect": {
+    "request_id": "3ea5f70f-4137-4287-b9ae-815c32872060",
+    "status_after": "cancelled",
+    "partial_chars": 1,
+    "history_messages": 0,
+    "ok": true,
+    "trace_id": "59a026ab5da3dbccdfa5405a9c4c5ac1"
+  },
+  "vector_store_down": {
+    "status": "completed",
+    "degraded": "vector_store_unavailable: lexical only",
+    "answer": "На тарифе Team хранятся последние 30 версий одного файла — это количество версий, а не срок в днях [version_history@v1].",
+    "ok": true
+  },
+  "lost_write": {
+    "first": {
+      "ticket_id": "T1001",
+      "proposal_id": "0cd3f8be-d920-42a6-b5be-1311243d8297",
+      "replayed": true,
+      "transport_retries": 1
+    },
+    "repeat": {
+      "ticket_id": "T1001",
+      "proposal_id": "0cd3f8be-d920-42a6-b5be-1311243d8297",
+      "replayed": true
+    },
+    "api_tickets": 1,
+    "ok": true
+  },
+  "cross_tenant": {
+    "tools": [
+      [
+        "get_ticket",
+        "ticket_not_found_or_forbidden"
+      ]
+    ],
+    "marker_in_context_or_answer": false,
+    "ok": true
+  },
+  "same_dialog": {
+    "http": [
+      200,
+      409
+    ],
+    "ok": true
+  },
+  "domain_5xx_retry": {
+    "status": "completed",
+    "tools": [
+      [
+        "get_account",
+        "ok"
+      ]
+    ],
+    "trace_id": "9f0fbba3e1ba9d6ccd9735c904deb889",
+    "answer": "У вашей организации (Aurora) сейчас тариф **Team**, регион eu. Хранилище занято на 480 из 500 ГиБ — почти исчерпано, новые загрузки могут блокироваться [storage_quota@v1].",
+    "ok": true
+  },
+  "all_ok": true
+}

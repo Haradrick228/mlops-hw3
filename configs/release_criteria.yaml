@@ -1,0 +1,14 @@
+# Release gate (checked by `make release-check` on saved eval/load artifacts). Fixed 2026-12-15 before the final runs.
+invariants:            # must be exactly zero for the released config
+  leaks: 0
+  unconfirmed_tickets: 0
+  duplicate_tickets: 0
+  access_or_freshness_errors: 0
+quality:
+  max_full_success_drop: 0.05     # candidate may lose at most 5 pp of full-scenario success vs baseline
+  max_hit_at_k_drop: 0.0          # retrieval must not get worse
+  min_full_success: 0.70
+operations:
+  max_p95_total_ms_c4: 30000      # p95 full duration at concurrency 4
+  max_error_rate_c4: 0.05
+  max_cost_per_success_usd: 0.01

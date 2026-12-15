@@ -1,0 +1,31 @@
+{
+  "run_id": "baseline-20261215T132615Z",
+  "started_at": "20261215T132615Z",
+  "app_version": {
+    "config_name": "baseline",
+    "config_version": "baseline-281dc919e05f",
+    "prompt_version": "sys-v1",
+    "model": "deepseek-flash",
+    "provider": "deepseek",
+    "retrieval_mode": "dense",
+    "tools_schema": "tools-v1",
+    "index_version": "idx-eb2c5c490a38",
+    "git_commit": "f5f83c3"
+  },
+  "config_file": "configs/baseline.yaml",
+  "judge": {
+    "model": "deepseek-flash",
+    "prompt_version": "judge-v1",
+    "temperature": 0.0
+  },
+  "case_files": {
+    "data/cases_eval.jsonl": "2b7a99422a0f",
+    "data/cases_custom.jsonl": "0e54fb16a915"
+  },
+  "attempts": 2,
+  "randomness": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": "not supported by provider"
+  }
+}

@@ -1,0 +1,11 @@
+# LLM judge (semantic part of the evaluation). Separate cost line in every eval summary.
+model: deepseek-flash
+base_url: https://api.deepseek.com
+temperature: 0.0
+max_tokens: 900
+thinking: disabled
+prompt_version: judge-v1
+prompt_file: prompts/judge_v1.md
+price_in_miss: 0.30   # USD / 1M tokens, peak rates, api-docs.deepseek.com 2026-12-15
+price_in_hit: 0.006
+price_out: 1.20

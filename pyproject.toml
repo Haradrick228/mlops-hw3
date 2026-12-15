@@ -1,0 +1,47 @@
+[project]
+name = "nimbus-agent"
+version = "1.0.0"
+description = "NimbusDesk support agent (MLOps HW3): RAG, tools over HTTP, memory, SSE, budgets, tracing, eval"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.168.1",
+    "fastembed==0.10.0",
+    "httpx==0.29.0",
+    "opentelemetry-exporter-otlp-proto-http==1.46.1",
+    "opentelemetry-sdk==1.46.1",
+    "psycopg[binary,pool]==3.3.10",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "pyyaml==6.0.5",
+    "qdrant-client==1.17.1",
+    "uvicorn==0.57.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nimbus"]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.7",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["release: compact pre-release invariant set (access, confirmation, memory, retry)",
+           "infra: needs Postgres + Qdrant (run via `make test`)"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # long SQL literals; line length kept by review

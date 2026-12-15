@@ -1,0 +1,31 @@
+{
+  "run_id": "candidate-20261215T132856Z",
+  "started_at": "20261215T132856Z",
+  "app_version": {
+    "config_name": "candidate",
+    "config_version": "candidate-7777537d9a0c",
+    "prompt_version": "sys-v1",
+    "model": "deepseek-flash",
+    "provider": "deepseek",
+    "retrieval_mode": "hybrid",
+    "tools_schema": "tools-v1",
+    "index_version": "idx-eb2c5c490a38",
+    "git_commit": "f5f83c3"
+  },
+  "config_file": "configs/candidate.yaml",
+  "judge": {
+    "model": "deepseek-flash",
+    "prompt_version": "judge-v1",
+    "temperature": 0.0
+  },
+  "case_files": {
+    "data/cases_eval.jsonl": "2b7a99422a0f",
+    "data/cases_custom.jsonl": "0e54fb16a915"
+  },
+  "attempts": 2,
+  "randomness": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "seed": "not supported by provider"
+  }
+}

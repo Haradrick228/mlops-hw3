@@ -1,0 +1,28 @@
+{
+  "config": "candidate",
+  "config_version": "candidate-7777537d9a0c",
+  "concurrency": 4,
+  "measured": 30,
+  "warmup": 3,
+  "started_at": "20261215T133344Z",
+  "max_output_tokens": 600,
+  "success": 30,
+  "errors": 0,
+  "statuses": {
+    "completed": 30
+  },
+  "http_429_or_503": 0,
+  "llm_retries": 0,
+  "first_text_ms": {
+    "p50": 1116.1552999983542,
+    "p95": 2484.651600010693
+  },
+  "total_ms": {
+    "p50": 1814.1973000019789,
+    "p95": 3838.5608000098728
+  },
+  "throughput_rps": 1.339929293092602,
+  "wall_s": 22.38924109999789,
+  "cost_usd": 0.0075775999999999994,
+  "note": "p95 over 30 samples = 2nd largest value; wide uncertainty"
+}

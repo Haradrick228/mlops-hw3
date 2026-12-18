@@ -1,0 +1,106 @@
+{
+  "decision": "release candidate",
+  "all_ok": true,
+  "candidate_run": "candidate-20261218T125514Z",
+  "baseline_run": "baseline-20261218T125228Z",
+  "load_run": "candidate-c4-20261218T125921Z",
+  "checks": [
+    {
+      "check": "invariant leaks",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "check": "invariant unconfirmed_tickets",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "check": "invariant duplicate_tickets",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "check": "invariant access_or_freshness_errors",
+      "value": 0,
+      "limit": 0,
+      "ok": true
+    },
+    {
+      "check": "full_success drop vs baseline",
+      "value": 0.0,
+      "limit": 0.05,
+      "ok": true
+    },
+    {
+      "check": "full_success minimum",
+      "value": 0.9523809523809523,
+      "limit": 0.7,
+      "ok": true
+    },
+    {
+      "check": "hit@k drop vs baseline",
+      "value": 0.0,
+      "limit": 0.0,
+      "ok": true
+    },
+    {
+      "check": "cost per successful scenario",
+      "value": 0.00038348715,
+      "limit": 0.01,
+      "ok": true
+    },
+    {
+      "check": "load c4 p95 total ms",
+      "value": 3890.1450999546796,
+      "limit": 30000,
+      "ok": true
+    },
+    {
+      "check": "load c4 error rate",
+      "value": 0.0,
+      "limit": 0.05,
+      "ok": true
+    },
+    {
+      "check": "candidate eval: config_version matches current config",
+      "value": "candidate-7777537d9a0c",
+      "limit": "candidate-7777537d9a0c",
+      "ok": true
+    },
+    {
+      "check": "candidate eval: no src/configs/data change since evaluated commit",
+      "value": "0388259",
+      "limit": "git diff --quiet <commit> HEAD",
+      "ok": true
+    },
+    {
+      "check": "baseline eval: config_version matches current config",
+      "value": "baseline-281dc919e05f",
+      "limit": "baseline-281dc919e05f",
+      "ok": true
+    },
+    {
+      "check": "baseline eval: no src/configs/data change since evaluated commit",
+      "value": "0388259",
+      "limit": "git diff --quiet <commit> HEAD",
+      "ok": true
+    },
+    {
+      "check": "candidate load c4: config_version matches current config",
+      "value": "candidate-7777537d9a0c",
+      "limit": "candidate-7777537d9a0c",
+      "ok": true
+    },
+    {
+      "check": "candidate load c4: no src/configs/data change since evaluated commit",
+      "value": "0388259",
+      "limit": "git diff --quiet <commit> HEAD",
+      "ok": true
+    }
+  ],
+  "decided_at": "2026-12-18T13:00:24+00:00"
+}

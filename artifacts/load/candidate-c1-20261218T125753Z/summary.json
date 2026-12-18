@@ -1,0 +1,29 @@
+{
+  "config": "candidate",
+  "config_version": "candidate-7777537d9a0c",
+  "git_commit": "0388259",
+  "concurrency": 1,
+  "measured": 30,
+  "warmup": 3,
+  "started_at": "20261218T125753Z",
+  "max_output_tokens": 600,
+  "success": 30,
+  "errors": 0,
+  "statuses": {
+    "completed": 30
+  },
+  "http_429_or_503": 0,
+  "llm_retries": 0,
+  "first_text_ms": {
+    "p50": 1394.1035999450833,
+    "p95": 3236.1368000274524
+  },
+  "total_ms": {
+    "p50": 2006.6288000671193,
+    "p95": 3930.603999993764
+  },
+  "throughput_rps": 0.38182407003144275,
+  "wall_s": 78.57021689997055,
+  "cost_usd": 0.0073106,
+  "note": "p95 over 30 samples = 2nd largest value; wide uncertainty"
+}

@@ -31,8 +31,8 @@
 | 6 | LLM call attributes, redacted context snapshot | `call_llm` | trace JSON, `llm_calls` table |
 | 6 | TTFT user / per LLM call, durations, error/cancel/retry/limit rates, tokens, cost | `requests`, `llm_calls`, `eval/scoring.py`, `eval/load.py` | eval `summary.json` `ops`, load summaries |
 | 6 | Four traces analysed | — | REPORT §7 |
-| 7 | Baseline and candidate with one change; hypothesis and criteria before final run | `configs/`, `reports/EXPERIMENT.md`, `configs/release_criteria.yaml` | commit `2815cdb` |
-| 7 | ≥12 own scenarios (access ×2, memory ×2, retry ×2, injection ×2) | `data/cases_custom.jsonl` (14, field `detects`) | `test_data_fixtures_valid` |
+| 7 | Baseline and candidate with one change; hypothesis and criteria before final run | `configs/`, `reports/EXPERIMENT.md`, `configs/release_criteria.yaml` | `reports/EXPERIMENT.md`, fixed 2026-12-15 before the final runs (history squashed for publication) |
+| 7 | ≥12 own scenarios (access ×2, memory ×2, retry ×2, injection ×2) | `data/cases_custom.jsonl` (18, field `detects`) | `test_data_fixtures_valid` |
 | 7 | Retrieval, answer, tools, memory, full scenario, operations | `eval/run.py`, `eval/scoring.py` | REPORT §5–6 |
 | 7 | LLM judge fixed, 12+ manual checks | `configs/judge.yaml`, `prompts/judge_v1.md` | `artifacts/eval/manual_review.jsonl` (14) |
 | 7 | ≥2 attempts per config, run-to-run differences | `--attempts 2` | `by_attempt`, `run_to_run_flips` |

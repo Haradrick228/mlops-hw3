@@ -1,46 +1,46 @@
-# NimbusDesk support agent — MLOps HW3
+# Агент поддержки NimbusDesk — MLOps HW3
 
-Support agent for the fictional NimbusDesk service: versioned RAG with access scopes, five tools
-behind a separate HTTP service, PostgreSQL + Qdrant, long-term user memory, an SSE stream, retries,
-idempotency and budgets, OpenTelemetry tracing in Jaeger, an evaluation harness with an LLM judge,
-a load generator, a release gate, and a baseline vs candidate comparison.
+Агент поддержки для вымышленного сервиса NimbusDesk: версионируемый RAG с областями доступа, пять инструментов
+за отдельным HTTP-сервисом, PostgreSQL + Qdrant, долговременная память пользователя, поток SSE, повторы,
+идемпотентность и бюджеты, трассировка OpenTelemetry в Jaeger, контур оценки с LLM-судьёй,
+генератор нагрузки, гейт релиза и сравнение baseline и candidate.
 
-- Assignment: [ASSIGNMENT.md](ASSIGNMENT.md). Mapping of each requirement to code and checks: [PLAN.md](PLAN.md), [CHECKLIST.md](CHECKLIST.md).
-- Report: [reports/REPORT.md](reports/REPORT.md). Live demo script: [reports/DEMO.md](reports/DEMO.md).
+- Задание: [ASSIGNMENT.md](ASSIGNMENT.md). Соответствие каждого требования коду и проверкам: [PLAN.md](PLAN.md), [CHECKLIST.md](CHECKLIST.md).
+- Отчёт: [reports/REPORT.md](reports/REPORT.md). Сценарий живой демонстрации: [reports/DEMO.md](reports/DEMO.md).
 
-## Architecture
+## Архитектура
 
-| Service (compose project `mlopshw3`) | Image (pinned) | Purpose | Host port |
+| Сервис (compose-проект `mlopshw3`) | Образ (зафиксирован) | Назначение | Порт на хосте |
 |---|---|---|---|
-| `app` | `mlopshw3/nimbus:1.0.0` (built, `python:3.12.12-slim-bookworm`) | agent API, SSE, orchestration | 127.0.0.1:28080 |
-| `domain` | same image | NimbusDesk HTTP API over `service_state.json`: accounts, statuses, tickets, idempotent create | 127.0.0.1:28081 |
-| `postgres` | `postgres:17.6-alpine` | DB `nimbus_app` (dialogs, messages, requests, audit, proposals, memory source of truth, KB registry); DB `nimbus_domain` (domain state) | 127.0.0.1:28432 |
-| `qdrant` | `qdrant/qdrant:v1.17.0` | vectors only: `kb_chunks` (documents), `user_memory` (memory index) | 127.0.0.1:28633 |
-| `jaeger` | `jaegertracing/all-in-one:1.76.0` (Badger storage on a volume) | trace viewer (OTLP/HTTP) | 127.0.0.1:28686 |
+| `app` | `mlopshw3/nimbus:1.0.0` (собирается, `python:3.12.12-slim-bookworm`) | API агента, SSE, оркестрация | 127.0.0.1:28080 |
+| `domain` | тот же образ | HTTP API NimbusDesk поверх `service_state.json`: аккаунты, статусы, тикеты, идемпотентное создание | 127.0.0.1:28081 |
+| `postgres` | `postgres:17.6-alpine` | БД `nimbus_app` (диалоги, сообщения, запросы, аудит, предложения, источник истины для памяти, реестр базы знаний); БД `nimbus_domain` (состояние предметной области) | 127.0.0.1:28432 |
+| `qdrant` | `qdrant/qdrant:v1.17.0` | только векторы: `kb_chunks` (документы), `user_memory` (индекс памяти) | 127.0.0.1:28633 |
+| `jaeger` | `jaegertracing/all-in-one:1.76.0` (хранилище Badger на томе) | просмотр трасс (OTLP/HTTP) | 127.0.0.1:28686 |
 
-All containers, volumes, the network and the built image carry the label `aos=1` and the compose project `mlopshw3`.
-The network uses an explicit subnet `10.231.77.0/24`. You can override it with `MLOPSHW3_SUBNET`.
+Все контейнеры, тома, сеть и собранный образ помечены меткой `aos=1` и относятся к compose-проекту `mlopshw3`.
+Сеть использует явно заданную подсеть `10.231.77.0/24`. Её можно переопределить через `MLOPSHW3_SUBNET`.
 
-Code layout: `src/nimbus/agent` (API, orchestrator, RAG, memory, tools, proposals, LLM providers),
-`src/nimbus/domain` (domain service), `src/nimbus/eval` (scenario runner, judge, scoring, load, gate),
-`configs/` (versioned agent configs, prompts, judge, release criteria), `tests/` (offline checks).
+Структура кода: `src/nimbus/agent` (API, оркестратор, RAG, память, инструменты, предложения, LLM-провайдеры),
+`src/nimbus/domain` (доменный сервис), `src/nimbus/eval` (прогон сценариев, судья, подсчёт метрик, нагрузка, гейт),
+`configs/` (версионируемые конфиги агента, промпты, судья, критерии релиза), `tests/` (офлайн-проверки).
 
-### Model
+### Модель
 
-DeepSeek `deepseek-flash` (DeepSeek-V4.1-Flash) through the OpenAI-compatible API. The agent needs these capabilities:
+DeepSeek `deepseek-flash` (DeepSeek-V4.1-Flash) через OpenAI-совместимый API. Агенту нужны следующие возможности модели:
 
-- streaming (SSE);
-- native function calling;
-- a context of at least 8k tokens. The agent caps input at 6000 estimated tokens and output at 600 tokens per call.
+- потоковая выдача (SSE);
+- нативный function calling;
+- контекст не меньше 8k токенов. Агент ограничивает вход 6000 токенов (по оценке) и выход 600 токенами на один вызов.
 
-No local model is needed, so there is no GPU profile.
+Локальная модель не нужна, поэтому профиля с GPU нет.
 
-The key is read only from the `DEEPSEEK_API_KEY` environment variable and never stored in the repository.
-Without it, every offline part works (`make up/seed/health/test`), and `make health` reports the LLM as `unconfigured`.
+Ключ читается только из переменной окружения `DEEPSEEK_API_KEY` и никогда не хранится в репозитории.
+Без него работают все офлайн-части (`make up/seed/health/test`), а `make health` показывает статус LLM как `unconfigured`.
 
-## Run from a clean clone
+## Запуск с чистого клона
 
-Requirements: Docker with compose v2, GNU make, and [uv](https://docs.astral.sh/uv/). uv is used for eval/load on the host and fetches Python 3.12 itself.
+Требования: Docker с compose v2, GNU make и [uv](https://docs.astral.sh/uv/). uv используется для eval/load на хосте и сам скачивает Python 3.12.
 
 ```bash
 git clone <this repo> mlops-hw3 && cd mlops-hw3
@@ -58,46 +58,46 @@ python -m nimbus.cli chat --user alice # minimal CLI client (run via `uv run`)
 make down                              # stop, keep data
 ```
 
-| Command | Behaviour |
+| Команда | Поведение |
 |---|---|
-| `make up` | Builds and starts. Named volumes `mlopshw3_pgdata`, `mlopshw3_qdrant` and `mlopshw3_jaeger` keep data across `down`/`up`. |
-| `make health` | Checks the required dependencies (non-zero exit if any is down). LLM availability is reported on a separate line. |
-| `make seed` | Idempotent. Reference data is upserted, and seed tickets are inserted only if missing. Tickets created later are never touched. KB chunks have deterministic ids, so re-indexing the same version adds nothing. |
-| `make test` | Runs `pytest` in a one-off container against the test databases `nimbus_test_*` and Qdrant collections `test_*`. No network calls to the LLM. |
-| `make eval CONFIG=…` | Switches the running app to the config, then runs `data/cases_eval.jsonl` and `data/cases_custom.jsonl`. Each attempt runs in an isolated namespace. |
-| `make load CONFIG=… CONCURRENCY=N` | Runs 3 warm-up requests (marked as such), then 30 measured requests of a fixed mix. Saves raw rows and a summary. |
-| `make down` | Stops the services and keeps the data. |
-| `make clean` | Runs `docker compose down -v --remove-orphans`, then removes the remaining `mlopshw3` volumes and the tagged image `mlopshw3/nimbus:1.0.0`. **It deletes this project's data only:** the containers, the three `mlopshw3_*` volumes (dialogs, memory, tickets, vectors, traces), the network and the `mlopshw3/nimbus` image. Other projects are not touched. Afterwards `make up && make seed` starts from the initial state. |
+| `make up` | Собирает и запускает сервисы. Именованные тома `mlopshw3_pgdata`, `mlopshw3_qdrant` и `mlopshw3_jaeger` сохраняют данные между `down`/`up`. |
+| `make health` | Проверяет обязательные зависимости (ненулевой код выхода, если какая-то недоступна). Доступность LLM выводится отдельной строкой. |
+| `make seed` | Идемпотентна. Справочные данные записываются через upsert, а начальные тикеты вставляются, только если их ещё нет. Тикеты, созданные позже, не затрагиваются. У чанков базы знаний детерминированные id, поэтому повторная индексация той же версии ничего не добавляет. |
+| `make test` | Запускает `pytest` в одноразовом контейнере на тестовых базах `nimbus_test_*` и коллекциях Qdrant `test_*`. Сетевых обращений к LLM нет. |
+| `make eval CONFIG=…` | Переключает запущенное приложение на указанный конфиг, затем прогоняет `data/cases_eval.jsonl` и `data/cases_custom.jsonl`. Каждая попытка выполняется в изолированном пространстве имён. |
+| `make load CONFIG=… CONCURRENCY=N` | Делает 3 прогревочных запроса (они так и помечены), затем 30 замеряемых запросов фиксированного состава. Сохраняет сырые строки и сводку. |
+| `make down` | Останавливает сервисы, данные сохраняются. |
+| `make clean` | Выполняет `docker compose down -v --remove-orphans`, затем удаляет оставшиеся тома `mlopshw3` и образ с тегом `mlopshw3/nimbus:1.0.0`. **Удаляются только данные этого проекта:** контейнеры, три тома `mlopshw3_*` (диалоги, память, тикеты, векторы, трассы), сеть и образ `mlopshw3/nimbus`. Другие проекты не затрагиваются. После этого `make up && make seed` начинает с исходного состояния. |
 
-### Tokens and identities
+### Токены и идентификация
 
-`make env` (called by `make up`) writes `.env` with random opaque tokens for the fixture users alice, anton, olga and boris (`NIMBUS_TOKENS=user:token,...`). The file is git-ignored.
+`make env` (вызывается из `make up`) записывает в `.env` случайные непрозрачные токены для тестовых пользователей alice, anton, olga и boris (`NIMBUS_TOKENS=user:token,...`). Файл исключён из git.
 
-The domain service resolves the token to (user, tenant, role). The agent never takes identity from the model or from message text.
+Доменный сервис сопоставляет токен с тройкой (пользователь, тенант, роль). Агент никогда не берёт идентичность из ответа модели или из текста сообщения.
 
-### Switching config / rollback
+### Переключение конфига и откат
 
-`make switch CONFIG=candidate` writes `APP_CONFIG` into `.env` and recreates only the `app` container. Data stays in the volumes.
+`make switch CONFIG=candidate` записывает `APP_CONFIG` в `.env` и пересоздаёт только контейнер `app`. Данные остаются в томах.
 
-Every request row stores `config_name`, `config_version` (a hash of config + prompt), `prompt_version`, `model` and `index_version`.
+В каждой строке запроса сохраняются `config_name`, `config_version` (хеш конфига и промпта), `prompt_version`, `model` и `index_version`.
 
-## Reused code (attribution)
+## Заимствованный код (атрибуция)
 
-Adapted from the author's own thesis repository `vkr-agentic-rag-ru` (MIT):
+Адаптировано из собственного репозитория автора с ВКР `vkr-agentic-rag-ru` (MIT):
 
 - reciprocal rank fusion (`vkr_rag/retrieval/rank.py`) → `nimbus/agent/rag.py::rrf`;
-- Wilson interval and exact McNemar (`vkr_rag/eval/stats.py`) → `nimbus/eval/stats.py`;
-- the YAML-config-plus-env layering pattern (`vkr_rag/config.py`) → `nimbus/common/config.py`.
+- интервал Уилсона и точный тест Макнемара (`vkr_rag/eval/stats.py`) → `nimbus/eval/stats.py`;
+- схема наложения YAML-конфига и переменных окружения (`vkr_rag/config.py`) → `nimbus/common/config.py`.
 
-Nothing else from that project is included.
+Больше ничего из того проекта не используется.
 
-## Educational-stand switches
+## Переключатели учебного стенда
 
-`ALLOW_NAMESPACES=true` lets eval and tests isolate each scenario in its own namespace through the `X-Namespace` header.
+`ALLOW_NAMESPACES=true` позволяет eval и тестам изолировать каждый сценарий в собственном пространстве имён через заголовок `X-Namespace`.
 
-`ALLOW_FAULTS=true` enables controlled faults, but only in non-default namespaces:
+`ALLOW_FAULTS=true` включает управляемые сбои, но только в пространствах имён, отличных от стандартного:
 
-- domain `/_faults`: lost write response, 5xx, unavailability;
+- domain `/_faults`: потерянный ответ на запись, 5xx, недоступность;
 - app `X-Fault`: `vector_store_down`, `skip_vector_delete`.
 
-Both switches must be off in any real deployment.
+В любом реальном развёртывании оба переключателя должны быть выключены.
